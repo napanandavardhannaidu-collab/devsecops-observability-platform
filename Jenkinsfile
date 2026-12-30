@@ -22,8 +22,9 @@ pipeline {
                 withSonarQubeEnv('SonarQube') {
                     dir('app/devsecops-observability-app') {
                         sh '''
-                            ./mvnw sonar:sonar \
-                            -Dsonar.projectKey=devsecops-observability-platform
+                          ./mvnw org.sonarsource.scanner.maven:sonar-maven-plugin:5.3.0.6276:sonar \
+                          -Dsonar.projectKey=devsecops-observability-platform                  
+
                         '''
                     }
                 }
