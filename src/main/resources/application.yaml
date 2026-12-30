@@ -1,0 +1,5 @@
+spring:
+  application:
+    name: devsecops-observability-app
+server:
+  port: 8001
