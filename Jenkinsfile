@@ -9,6 +9,7 @@ pipeline {
 
     stages {
 
+        // Stage 1: Build and Test
         stage('Build and Test') {
             steps {
                 dir('app/devsecops-observability-app') {
@@ -17,6 +18,7 @@ pipeline {
             }
         }
 
+        // Stage 2: SonarQube Code Analysis
         stage('SonarQube Analysis') {
             steps {
                 withSonarQubeEnv('SonarQube') {
@@ -30,6 +32,7 @@ pipeline {
             }
         }
 
+        // Stage 3: Build Docker Image
         stage('Docker Build') {
             steps {
                 sh '''
@@ -41,10 +44,12 @@ pipeline {
             }
         }
 
+        // Stage 4: Trivy Vulnerability Scan
         stage('Trivy Security Scan') {
             steps {
                 sh '''
                     trivy image \
+                    --timeout 15m \
                     --exit-code 1 \
                     --severity HIGH,CRITICAL \
                     ${IMAGE_NAME}:${BUILD_NUMBER}
@@ -52,6 +57,7 @@ pipeline {
             }
         }
 
+        // Stage 5: Deploy Application
         stage('Deploy Application') {
             steps {
                 sh '''
@@ -78,6 +84,10 @@ pipeline {
 
         failure {
             echo 'CI/CD Pipeline failed. Check the stage logs.'
+        }
+
+        always {
+            echo 'DevSecOps Observability Pipeline execution finished.'
         }
     }
 }
